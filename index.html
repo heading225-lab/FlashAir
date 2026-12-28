@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f6fe0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flash Air">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<title>Flash Air Airline-Manager</title>
+<meta name="claude:search" content="Rundenbasiertes Wirtschafts-Strategiespiel: Man führt die Fluggesellschaft Flash Air ab dem Drehkreuz Zürich zum Erfolg, in vier Missionen mit wechselnden Zielen des Verwaltungsrats, im Klassik-Modus oder endlos. Man eröffnet Strecken, fliegt 61 Ziele in sieben Regionen an, kauft oder least aktuelle Airbus-, Boeing- und ATR-Flugzeuge bis zu A380 und 777, nutzt automatisches Revenue Management, lagert unrentable Strecken an einen Partner aus, plant tägliche Frequenzen mit Flugzeugbedarf, transportiert Fracht, zahlt CO₂-Kosten, vergleicht Kennzahlen mit dem Lufthansa-Geschäftsbericht, verkauft Zusatzleistungen wie Gepäck, Sitzplätze und WLAN, setzt Ticketpreise, Service und Wartung, plant Marketingkampagnen und baut den Umsteigeverkehr am Hub aus und reagiert auf Ereignisse wie Streiks, Kerosinschocks und Konkurrenzangriffe. Himmelblaue Streckenkarte mit fliegenden Flugzeugen, Quartalsberichte und Unternehmenswert-Ziel, ähnlich einem Airline-Tycoon.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top">
+ <div class="wrap">
+  <div class="head">
+   <div class="brand"><img src="icon.svg" alt="" width="56" height="56"><div><h1>Flash Air</h1><p>Du leitest Flash Air, eine junge Airline mit Drehkreuz Zürich. Erfülle die Ziele des Verwaltungsrats und lass Föhn Airways hinter dir.</p></div></div>
+   <div class="hbtn"><button id="saves">Spielstände</button><button id="newg">Neues Spiel</button></div>
+  </div>
+  <div class="gbar" id="goalbar"></div>
+ </div>
+</header>
+
+<div class="stick">
+<div class="kbar"><div class="wrap" id="stats" aria-label="Kennzahlen"></div></div>
+<nav class="tabs" aria-label="Bereiche"><div class="wrap" role="tablist" id="tabs">
+ <button role="tab" id="t-strecken" aria-controls="p-strecken" data-tab="strecken">Streckennetz <small></small></button>
+ <button role="tab" id="t-flotte" aria-controls="p-flotte" data-tab="flotte">Flotte <small></small></button>
+ <button role="tab" id="t-umlaeufe" aria-controls="p-umlaeufe" data-tab="umlaeufe">Umläufe <small></small></button>
+ <button role="tab" id="t-markt" aria-controls="p-markt" data-tab="markt">Flugzeugmarkt <small></small></button>
+ <button role="tab" id="t-marketing" aria-controls="p-marketing" data-tab="marketing">Marketing <small></small></button>
+ <button role="tab" id="t-zusatz" aria-controls="p-zusatz" data-tab="zusatz">Zusatzleistungen <small></small></button>
+ <button role="tab" id="t-umsteiger" aria-controls="p-umsteiger" data-tab="umsteiger">Umsteiger <small></small></button>
+ <button role="tab" id="t-finanzen" aria-controls="p-finanzen" data-tab="finanzen">Betrieb & Finanzen <small></small></button>
+</div></nav>
+</div>
+
+<main class="wrap">
+<section class="panel" id="p-strecken" role="tabpanel" aria-labelledby="t-strecken">
+ <div class="mapbox"><svg id="map" viewBox="0 0 1000 530" role="img" aria-label="Streckennetz von Flash Air ab Zürich"></svg>
+ <div class="legend">61 Ziele in sieben Regionen. Tippe auf einen Punkt, um zur Strecke zu springen. Rot = deine Strecken, weiß = verfügbar, blass = außer Reichweite deiner Flotte. Namen erscheinen für deine Strecken und die gewählte Region.</div></div>
+ <h2>Strecken</h2>
+ <div class="rfil scroll" id="rfil" role="group" aria-label="Regionen"></div>
+ <p class="lead">Mit + und − legst du fest, wie oft eine Strecke pro Woche geflogen wird (Hin- und Rückflug). Das Spiel plant jeden Flug auf ein Flugzeug mit freien Stunden ein – im Reiter Umläufe siehst du dieselbe Planung pro Flugzeug. Mehr Frequenzen machen eine Strecke attraktiver. Nachfrage gilt pro Quartal für beide Richtungen. Preis über 100 % bringt mehr pro Ticket, aber weniger Passagiere. Umsteiger in Zürich kommen zur lokalen Nachfrage dazu.</p>
+ <div id="routes"></div>
+</section>
+<section class="panel" id="p-flotte" role="tabpanel" aria-labelledby="t-flotte" hidden>
+ <h2>Flotte</h2>
+ <p class="lead">Deine Flugzeuge und ihre Strecken. Neue Maschinen kommen meist nach einem Quartal, bei Lieferverzögerungen des Herstellers später.</p>
+ <div class="grid" id="fleet"></div>
+</section>
+<section class="panel" id="p-umlaeufe" role="tabpanel" aria-labelledby="t-umlaeufe" hidden>
+ <h2>Umlaufplanung</h2>
+ <p class="lead">Jedes Flugzeug fliegt pro Woche eine Kette von Umläufen, auch über mehrere Strecken – so lassen sich Ziele seltener als täglich bedienen. Kurz- und Mittelstreckenflugzeuge fliegen bis 11 h am Tag, der A321XLR 14 h, Großraumflugzeuge 16 h. Fehlt ein Flugzeug, wird annulliert: Passagiere erhalten Entschädigung (250–600 CHF), Betreuung kostet extra und der Ruf leidet.</p>
+ <h3 class="sub">Planungsmodus</h3>
+ <div class="grid" id="opsMode"></div>
+ <h3 class="sub">Betriebslage und Probleme</h3>
+ <div class="kpis" id="opsK"></div>
+ <div class="grid" id="opsProb"></div>
+ <h3 class="sub">Umläufe pro Flugzeug</h3>
+ <div class="grid" id="opsBoard"></div>
+</section>
+<section class="panel" id="p-markt" role="tabpanel" aria-labelledby="t-markt" hidden>
+ <h2>Flugzeugmarkt</h2>
+ <p class="lead">Kaufen bindet Kapital und wird abgeschrieben, Leasen kostet laufend 3 % des Neupreises pro Quartal. Großraumflugzeuge transportieren zusätzlich Fracht.</p>
+ <div class="grid" id="market"></div>
+</section>
+<section class="panel" id="p-marketing" role="tabpanel" aria-labelledby="t-marketing" hidden>
+ <h2>Marketing</h2>
+ <p class="lead">Kampagnen laufen jedes Quartal weiter, bis du sie beendest. Die Bekanntheit sinkt ohne Werbung um 12 % pro Quartal und wirkt auf die Nachfrage aller Strecken.</p>
+ <div class="kpis" id="mktK"></div>
+ <div class="grid" id="mkt"></div>
+</section>
+<section class="panel" id="p-zusatz" role="tabpanel" aria-labelledby="t-zusatz" hidden>
+ <h2>Zusatzleistungen</h2>
+ <p class="lead">Ancillary Services bringen Umsatz neben dem Ticket. Gebühren für Gepäck oder Sitzplätze kosten aber etwas Nachfrage und Ruf. Komfort-Angebote wie WLAN wirken umgekehrt.</p>
+ <div class="kpis" id="ancK"></div>
+ <div class="grid" id="anc"></div>
+</section>
+<section class="panel" id="p-umsteiger" role="tabpanel" aria-labelledby="t-umsteiger" hidden>
+ <h2>Umsteigeverkehr</h2>
+ <p class="lead">Wer von London nach New York über Zürich fliegt, füllt zwei deiner Flüge. Umsteiger zahlen pro Strecke etwas weniger, bringen aber Passagiere, die es lokal nicht gibt.</p>
+ <div class="kpis" id="hubK"></div>
+ <div class="grid" id="hub"></div>
+</section>
+<section class="panel" id="p-finanzen" role="tabpanel" aria-labelledby="t-finanzen" hidden>
+ <h2>Betrieb & Finanzen</h2>
+ <p class="lead">Der Ruf steigt mit gutem Service, sorgfältiger Wartung, Pünktlichkeit, Bekanntheit, Sponsoring und der Lounge. Er sinkt bei Pannen und zu schnellem Wachstum. Werden Flugzeuge sehr eng geplant, leidet die Pünktlichkeit. Jedes Jahr steigen Löhne und Gebühren.</p>
+ <div class="grid" id="strat"></div>
+</section>
+</main>
+
+<div class="dock"><div class="wrap">
+ <div class="fcst" id="fcst"></div>
+ <button class="pri" id="next">Quartal abschließen</button>
+</div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="ops.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body></html>
